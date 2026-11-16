@@ -75,7 +75,6 @@ local endpoint = pm.spec.podMetricsEndpoints;
       },
 
       local db = cnpg.database,
-      local extension = db.spec.extensions,
       db:
         db.new('technitium-query-logs') +
         db.metadata.withNamespace($.namespace.metadata.name) +
