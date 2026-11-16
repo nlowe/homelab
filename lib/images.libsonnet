@@ -39,7 +39,7 @@ local k = import 'k.libsonnet';
   // delete /etc/sysctl.d/20-apparmor.conf and reboot nodes.
 
   // https://github.com/cloudflare/cloudflared/releases/latest
-  cloudflared: $.new(name='cloudflare/cloudflared', version='2026.10.7'),
+  cloudflared: $.new(name='cloudflare/cloudflared', version='2026.11.0'),
 
   // https://github.com/esphome/esphome/releases/latest
   // https://github.com/esphome/esphome/pkgs/container/esphome
@@ -50,10 +50,10 @@ local k = import 'k.libsonnet';
   'home-assistant': $.new(registry='ghcr.io', name='home-assistant/home-assistant', version='2026.11.1'),
   // https://github.com/music-assistant/server/releases/latest
   // https://github.com/music-assistant/server/pkgs/container/server
-  'music-assistant': $.new(registry='ghcr.io', name='music-assistant/server', version='2.10.9'),
+  'music-assistant': $.new(registry='ghcr.io', name='music-assistant/server', version='2.10.12'),
   // https://github.com/OHF-Voice/wyoming-piper/releases/latest
   // https://hub.docker.com/r/rhasspy/wyoming-piper/tags
-  piper: $.new(name='rhasspy/wyoming-piper', version='2.5.2'),
+  piper: $.new(name='rhasspy/wyoming-piper', version='2.5.3'),
   // https://github.com/OHF-Voice/wyoming-faster-whisper/releases/latest
   // https://hub.docker.com/r/rhasspy/wyoming-whisper/tags
   whisper: $.new(name='rhasspy/wyoming-whisper', version='3.8.1'),
@@ -82,7 +82,7 @@ local k = import 'k.libsonnet';
   'kube-state-metrics': $.new(registry='registry.k8s.io', name='kube-state-metrics/kube-state-metrics', version='v2.20.0'),
   // https://github.com/unpoller/unpoller/releases/latest
   // https://github.com/unpoller/unpoller/pkgs/container/unpoller
-  'unifi-exporter': $.new(registry='ghcr.io', name='unpoller/unpoller', version='v5.9.4'),
+  'unifi-exporter': $.new(registry='ghcr.io', name='unpoller/unpoller', version='v5.9.5'),
 
   // https://hub.docker.com/_/busybox#supported-tags-and-respective-dockerfile-links
   // https://busybox.net/
@@ -133,14 +133,14 @@ local k = import 'k.libsonnet';
   // From charts/alloy
   // See https://artifacthub.io/packages/helm/grafana/alloy
   // https://github.com/grafana/alloy/releases/latest
-  alloy: $.new(registry='docker.io', name='grafana/alloy', version='v1.21.3'),
+  alloy: $.new(registry='docker.io', name='grafana/alloy', version='v1.22.0'),
   // https://github.com/prometheus-operator/prometheus-operator/releases/latest
   // https://github.com/prometheus-operator/prometheus-operator/pkgs/container/prometheus-config-reloader
-  'prometheus-config-reloader': $.new(registry='ghcr.io', name='prometheus-operator/prometheus-config-reloader', version='v0.95.1'),
+  'prometheus-config-reloader': $.new(registry='ghcr.io', name='prometheus-operator/prometheus-config-reloader', version='v0.95.2'),
 } +
 {
   // https://github.com/grafana/rollout-operator/releases/latest
-  grafana_rollout_operator: $.new(name='grafana/rollout-operator', version='v0.42.0'),
+  grafana_rollout_operator: $.new(name='grafana/rollout-operator', version='v0.42.1'),
   // https://github.com/memcached/memcached/tags
   memcached: $.new(name='memcached', version='1.6.45-alpine'),
   // See https://github.com/prometheus/memcached_exporter/releases/latest
@@ -151,7 +151,7 @@ local k = import 'k.libsonnet';
   // See https://github.com/grafana/loki/blob/main/production/ksonnet/loki/images.libsonnet
   // See https://github.com/grafana/loki/blob/main/production/ksonnet/loki/rollout-operator.libsonnet
   loki:: {
-    loki: $.new(name='grafana/loki', version='3.7.9'),
+    loki: $.new(name='grafana/loki', version='3.7.10'),
     memcached: $.memcached,
     memcachedExporter: $.memcachedExporter,
     rollout_operator: $.grafana_rollout_operator,
@@ -161,7 +161,7 @@ local k = import 'k.libsonnet';
   // https://github.com/grafana/mimir/releases/latest
   // See https://github.com/grafana/mimir/blob/main/operations/mimir/images.libsonnet
   mimir:: {
-    mimir: $.new(name='grafana/mimir', version='3.2.4'),
+    mimir: $.new(name='grafana/mimir', version='3.2.5'),
     query_tee: $.new(name='grafana/query-tee', version=self.mimir.version),
     continuous_test: $.new(name='grafana/mimir-continuous-test', version=self.mimir.version),
     memcached: $.memcached,
@@ -186,7 +186,7 @@ local k = import 'k.libsonnet';
   // images/qolsysgw/Dockerfile
   // https://github.com/xaf/qolsysgw/releases/latest
   // https://github.com/AppDaemon/appdaemon/releases/latest
-  qolsysgw: $.new(name='nlowe/qolsysgw', version='v1.7.1-appdaemon4.5.13'),
+  qolsysgw: $.new(name='nlowe/qolsysgw', version='v1.7.1-appdaemon4.5.16'),
 } +
 {
   // https://github.com/cloudnative-pg/cloudnative-pg/releases/latest
@@ -199,7 +199,7 @@ local k = import 'k.libsonnet';
   // https://github.com/cloudnative-pg/artifacts/blob/main/image-catalogs/catalog-standard-trixie.yaml
   // https://github.com/cloudnative-pg/postgres-containers
   // https://github.com/cloudnative-pg/postgres-containers/pkgs/container/postgresql
-  pg: $.new(registry='ghcr.io', name='cloudnative-pg/postgresql', version='18.6-standard-trixie'),
+  pg: $.new(registry='ghcr.io', name='cloudnative-pg/postgresql', version='18.7-standard-trixie'),
 
   // https://github.com/tensorchord/cloudnative-vectorchord/blob/main/versions.yaml
   // https://github.com/tensorchord/cloudnative-vectorchord/pkgs/container/cloudnative-vectorchord
@@ -209,7 +209,7 @@ local k = import 'k.libsonnet';
   immich:: {
     // https://github.com/immich-app/immich/releases/latest
     // https://github.com/immich-app/immich-charts/releases/latest
-    version:: 'v3.4.0',
+    version:: 'v3.4.1',
 
     server: $.new(registry='ghcr.io', name='immich-app/immich-server', version=self.version),
     'machine-learning': $.new(registry='ghcr.io', name='immich-app/immich-machine-learning', version=self.version),
@@ -228,7 +228,7 @@ local k = import 'k.libsonnet';
 {
   conatus:: {
     // https://github.com/nojusmorkunas/conatus/releases/latest
-    version:: '1.4.2',
+    version:: '1.5.1',
 
     conatus: $.new(registry='ghcr.io', name='nojusmorkunas/conatus', version=self.version),
     'conatus-ops': $.new(registry='ghcr.io', name='nojusmorkunas/conatus', version='%s-ops' % self.version),
