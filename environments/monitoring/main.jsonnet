@@ -2,6 +2,7 @@ local k = import 'k.libsonnet';
 
 (import 'homelab.libsonnet') +
 (import 'alloy.libsonnet') +
+(import 'dns.libsonnet') +
 (import 'ksm.libsonnet') +
 (import 'grafana.libsonnet') +
 (import 'unifi_exporter.libsonnet') +
