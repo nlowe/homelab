@@ -89,6 +89,8 @@ local endpoint = pm.spec.podMetricsEndpoints;
         pooler.metadata.withNamespace($.namespace.metadata.name) +
         pooler.spec.cluster.withName($.dns.queryLogs.cluster.metadata.name) +
         pooler.spec.withInstances(3) +
+        pooler.spec.deploymentStrategy.rollingUpdate.withMaxSurge(0) +
+        pooler.spec.deploymentStrategy.rollingUpdate.withMaxUnavailable(1) +
         pooler.spec.withType('rw') +
         pooler.spec.pgbouncer.withPoolMode('session') +
         pooler.spec.pgbouncer.withParameters({
