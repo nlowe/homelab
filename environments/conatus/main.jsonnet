@@ -18,15 +18,22 @@ local endpoint = pm.spec.podMetricsEndpoints;
   namespace: k.core.v1.namespace.new('conatus'),
 
   db: {
+    labels:: { db: 'conatus' },
+    poolerLabels:: $.db.labels { app: 'pooler' },
+
     credentials:
       $._config.externalSecret.new('conatus-db-user', $.namespace.metadata.name) +
+      es.metadata.withLabels($.db.labels) +
       es.spec.withData([
         es.spec.data.withSecretKey('data') +
         es.spec.data.remoteRef.withKey('717f1282-5e79-4b06-8583-b4d60125da54'),
       ]) +
-      es.spec.target.template.metadata.withLabels({
-        'cnpg.io/reload': 'true',
-      }) +
+      es.spec.target.template.metadata.withLabels(
+        $.db.labels
+        {
+          'cnpg.io/reload': 'true',
+        }
+      ) +
       es.spec.target.template.withType('kubernetes.io/basic-auth') +
       es.spec.target.template.withEngineVersion('v2') +
       es.spec.target.template.withData({
@@ -45,8 +52,10 @@ local endpoint = pm.spec.podMetricsEndpoints;
         'container.apparmor.security.beta.kubernetes.io/initdb': 'unconfined',
         'container.apparmor.security.beta.kubernetes.io/postgres': 'unconfined',
       }) +
+      cluster.metadata.withLabels($.db.labels) +
       cluster.spec.seccompProfile.withType('Unconfined') +
-      cluster.spec.withInstances(1) +
+      cluster.spec.withInstances(3) +
+      cluster.spec.affinity.withPodAntiAffinityType('required') +
       cluster.spec.withImageName(image.pg.ref()) +
       cluster.spec.storage.withSize('10Gi') +
       cluster.spec.storage.pvcTemplate.withAccessModes('ReadWriteOnce') +
@@ -59,6 +68,7 @@ local endpoint = pm.spec.podMetricsEndpoints;
       metadata: {
         name: 'conatus',
         namespace: $.namespace.metadata.name,
+        labels: $.db.labels,
       },
       spec: {
         cluster: {
@@ -79,18 +89,54 @@ local endpoint = pm.spec.podMetricsEndpoints;
     db:
       db.new('conatus-db') +
       db.metadata.withNamespace($.namespace.metadata.name) +
+      db.metadata.withLabels($.db.labels) +
       db.spec.withName('conatus') +
       db.spec.withOwner($.db.role.spec.name) +
       db.spec.cluster.withName($.db.cluster.metadata.name),
 
-    podMonitor:
-      pm.new('conatus-db') +
-      pm.spec.withPodMetricsEndpoints([
-        endpoint.withPort('metrics'),
-      ]) +
-      pm.spec.selector.withMatchLabels({
-        'cnpg.io/cluster': 'conatus-db',
-      }),
+    local pooler = cnpg.pooler,
+    local affinity = k.core.v1.podAffinityTerm,
+    pooler:
+      pooler.new('conatus-pooler-rw') +
+      pooler.metadata.withNamespace($.namespace.metadata.name) +
+      pooler.metadata.withLabels($.db.poolerLabels) +
+      pooler.spec.cluster.withName($.db.cluster.metadata.name) +
+      pooler.spec.withInstances(3) +
+      pooler.spec.deploymentStrategy.rollingUpdate.withMaxSurge(0) +
+      pooler.spec.deploymentStrategy.rollingUpdate.withMaxUnavailable(1) +
+      pooler.spec.withType('rw') +
+      pooler.spec.pgbouncer.withPoolMode('session') +
+      pooler.spec.pgbouncer.withParameters({
+        max_client_conn: '1000',
+        default_pool_size: '10',
+      }) +
+      pooler.spec.template.metadata.withLabels($.db.poolerLabels) +
+      pooler.spec.template.spec.withContainers([/* not modified, but the field is required */]) +
+      pooler.spec.template.spec.affinity.podAntiAffinity.withRequiredDuringSchedulingIgnoredDuringExecution([
+        affinity.withTopologyKey('kubernetes.io/hostname') +
+        affinity.labelSelector.withMatchLabels($.db.poolerLabels) +
+        affinity.withMatchLabelKeys(['controller-revision-hash']),
+      ]),
+
+    podMonitor: {
+      cluster:
+        pm.new('conatus-db') +
+        pm.metadata.withLabels($.db.labels) +
+        pm.spec.withPodMetricsEndpoints([
+          endpoint.withPort('metrics'),
+        ]) +
+        pm.spec.selector.withMatchLabels({
+          'cnpg.io/cluster': 'conatus-db',
+        }),
+
+      pooler:
+        pm.new('conatus-pooler-rw') +
+        pm.metadata.withLabels($.db.poolerLabels) +
+        pm.spec.withPodMetricsEndpoints([
+          endpoint.withPort('metrics'),
+        ]) +
+        pm.spec.selector.withMatchLabels($.db.poolerLabels),
+    },
   },
 
   authSecret:

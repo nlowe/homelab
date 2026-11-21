@@ -207,15 +207,22 @@ local endpoint = pm.spec.podMetricsEndpoints;
   namespace: k.core.v1.namespace.new('immich'),
 
   db: {
+    labels:: { db: 'immich' },
+    poolerLabels:: $.db.labels { app: 'pooler' },
+
     credentials:
       $._config.externalSecret.new('immich-db-user', $.namespace.metadata.name) +
+      es.metadata.withLabels($.db.labels) +
       es.spec.withData([
         es.spec.data.withSecretKey('data') +
         es.spec.data.remoteRef.withKey('2e7b9c48-8efb-4999-ad1b-b4c60139e6da'),
       ]) +
-      es.spec.target.template.metadata.withLabels({
-        'cnpg.io/reload': 'true',
-      }) +
+      es.spec.target.template.metadata.withLabels(
+        $.db.labels
+        {
+          'cnpg.io/reload': 'true',
+        }
+      ) +
       es.spec.target.template.withType('kubernetes.io/basic-auth') +
       es.spec.target.template.withEngineVersion('v2') +
       es.spec.target.template.withData({
@@ -233,8 +240,10 @@ local endpoint = pm.spec.podMetricsEndpoints;
         'container.apparmor.security.beta.kubernetes.io/initdb': 'unconfined',
         'container.apparmor.security.beta.kubernetes.io/postgres': 'unconfined',
       }) +
+      cluster.metadata.withLabels($.db.labels) +
       cluster.spec.seccompProfile.withType('Unconfined') +
-      cluster.spec.withInstances(1) +
+      cluster.spec.withInstances(3) +
+      cluster.spec.affinity.withPodAntiAffinityType('required') +
       cluster.spec.withImageName(image['pg-vectorchord'].ref()) +
       cluster.spec.storage.withSize('10Gi') +
       cluster.spec.storage.pvcTemplate.withAccessModes('ReadWriteOnce') +
@@ -248,6 +257,7 @@ local endpoint = pm.spec.podMetricsEndpoints;
       metadata: {
         name: 'immich',
         namespace: $.namespace.metadata.name,
+        labels: $.db.labels,
       },
       spec: {
         cluster: {
@@ -269,6 +279,7 @@ local endpoint = pm.spec.podMetricsEndpoints;
     db:
       db.new('immich-db') +
       db.metadata.withNamespace($.namespace.metadata.name) +
+      db.metadata.withLabels($.db.labels) +
       db.spec.withName('immich') +
       db.spec.withOwner($.db.role.spec.name) +
       db.spec.cluster.withName($.db.cluster.metadata.name) +
@@ -286,14 +297,48 @@ local endpoint = pm.spec.podMetricsEndpoints;
         extension.withEnsure('present'),
       ]),
 
-    podMonitor:
-      pm.new('immich-db') +
-      pm.spec.withPodMetricsEndpoints([
-        endpoint.withPort('metrics'),
-      ]) +
-      pm.spec.selector.withMatchLabels({
-        'cnpg.io/cluster': 'immich-db',
-      }),
+    local pooler = cnpg.pooler,
+    local affinity = k.core.v1.podAffinityTerm,
+    pooler:
+      pooler.new('immich-pooler-rw') +
+      pooler.metadata.withNamespace($.namespace.metadata.name) +
+      pooler.metadata.withLabels($.db.poolerLabels) +
+      pooler.spec.cluster.withName($.db.cluster.metadata.name) +
+      pooler.spec.withInstances(3) +
+      pooler.spec.deploymentStrategy.rollingUpdate.withMaxSurge(0) +
+      pooler.spec.deploymentStrategy.rollingUpdate.withMaxUnavailable(1) +
+      pooler.spec.withType('rw') +
+      pooler.spec.pgbouncer.withPoolMode('session') +
+      pooler.spec.pgbouncer.withParameters({
+        max_client_conn: '1000',
+        default_pool_size: '10',
+      }) +
+      pooler.spec.template.metadata.withLabels($.db.poolerLabels) +
+      pooler.spec.template.spec.withContainers([/* not modified, but the field is required */]) +
+      pooler.spec.template.spec.affinity.podAntiAffinity.withRequiredDuringSchedulingIgnoredDuringExecution([
+        affinity.withTopologyKey('kubernetes.io/hostname') +
+        affinity.labelSelector.withMatchLabels($.db.poolerLabels) +
+        affinity.withMatchLabelKeys(['controller-revision-hash']),
+      ]),
+
+    podMonitor: {
+      cluster:
+        pm.new('immich-db') +
+        pm.spec.withPodMetricsEndpoints([
+          endpoint.withPort('metrics'),
+        ]) +
+        pm.spec.selector.withMatchLabels({
+          'cnpg.io/cluster': 'immich-db',
+        }),
+
+      pooler:
+        pm.new('immich-pooler-rw') +
+        pm.metadata.withLabels($.db.poolerLabels) +
+        pm.spec.withPodMetricsEndpoints([
+          endpoint.withPort('metrics'),
+        ]) +
+        pm.spec.selector.withMatchLabels($.db.poolerLabels),
+    },
   },
 
   library: {

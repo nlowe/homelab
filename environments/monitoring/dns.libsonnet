@@ -15,17 +15,19 @@ local endpoint = pm.spec.podMetricsEndpoints;
       labels:: { db: 'technitium-query-logs' },
       poolerLabels:: $.dns.queryLogs.labels { app: 'pooler' },
 
-      local affinity = k.core.v1.podAffinityTerm,
-
       credentials:
         $._config.externalSecret.new('technitium-query-logs-user', $.namespace.metadata.name) +
+        es.metadata.withLabels($.dns.queryLogs.labels) +
         es.spec.withData([
           es.spec.data.withSecretKey('data') +
           es.spec.data.remoteRef.withKey('c9264732-e3b2-4191-9d57-b5000126330e'),
         ]) +
-        es.spec.target.template.metadata.withLabels({
-          'cnpg.io/reload': 'true',
-        }) +
+        es.spec.target.template.metadata.withLabels(
+          $.dns.queryLogs.labels
+          {
+            'cnpg.io/reload': 'true',
+          }
+        ) +
         es.spec.target.template.withType('kubernetes.io/basic-auth') +
         es.spec.target.template.withEngineVersion('v2') +
         es.spec.target.template.withData({
@@ -43,6 +45,7 @@ local endpoint = pm.spec.podMetricsEndpoints;
           'container.apparmor.security.beta.kubernetes.io/initdb': 'unconfined',
           'container.apparmor.security.beta.kubernetes.io/postgres': 'unconfined',
         }) +
+        cluster.metadata.withLabels($.dns.queryLogs.labels) +
         cluster.spec.seccompProfile.withType('Unconfined') +
         cluster.spec.withInstances(3) +
         cluster.spec.affinity.withPodAntiAffinityType('required') +
@@ -58,6 +61,7 @@ local endpoint = pm.spec.podMetricsEndpoints;
         metadata: {
           name: 'technitium-query-logs',
           namespace: $.namespace.metadata.name,
+          labels: $.dns.queryLogs.labels,
         },
         spec: {
           cluster: {
@@ -78,15 +82,18 @@ local endpoint = pm.spec.podMetricsEndpoints;
       db:
         db.new('technitium-query-logs') +
         db.metadata.withNamespace($.namespace.metadata.name) +
+        db.metadata.withLabels($.dns.queryLogs.labels) +
         db.spec.withName('technitium') +
         db.spec.withOwner($.dns.queryLogs.role.spec.name) +
         db.spec.cluster.withName($.dns.queryLogs.cluster.metadata.name),
 
 
       local pooler = cnpg.pooler,
+      local affinity = k.core.v1.podAffinityTerm,
       pooler:
         pooler.new('technitium-query-logs-pooler-rw') +
         pooler.metadata.withNamespace($.namespace.metadata.name) +
+        pooler.metadata.withLabels($.dns.queryLogs.poolerLabels) +
         pooler.spec.cluster.withName($.dns.queryLogs.cluster.metadata.name) +
         pooler.spec.withInstances(3) +
         pooler.spec.deploymentStrategy.rollingUpdate.withMaxSurge(0) +
@@ -109,6 +116,7 @@ local endpoint = pm.spec.podMetricsEndpoints;
       podMonitor: {
         cluster:
           pm.new('technitium-query-logs') +
+          pm.metadata.withLabels($.dns.queryLogs.labels) +
           pm.spec.withPodMetricsEndpoints([
             endpoint.withPort('metrics'),
           ]) +
@@ -118,6 +126,7 @@ local endpoint = pm.spec.podMetricsEndpoints;
 
         pooler:
           pm.new('technitium-query-logs-pooler-rw') +
+          pm.metadata.withLabels($.dns.queryLogs.poolerLabels) +
           pm.spec.withPodMetricsEndpoints([
             endpoint.withPort('metrics'),
           ]) +
