@@ -39,15 +39,15 @@ local k = import 'k.libsonnet';
   // delete /etc/sysctl.d/20-apparmor.conf and reboot nodes.
 
   // https://github.com/cloudflare/cloudflared/releases/latest
-  cloudflared: $.new(name='cloudflare/cloudflared', version='2026.11.1'),
+  cloudflared: $.new(name='cloudflare/cloudflared', version='2026.11.2'),
 
   // https://github.com/esphome/esphome/releases/latest
   // https://github.com/esphome/esphome/pkgs/container/esphome
-  esphome: $.new(registry='ghcr.io', name='esphome/esphome', version='2026.11.0'),
+  esphome: $.new(registry='ghcr.io', name='esphome/esphome', version='2026.11.1'),
 
   // https://github.com/home-assistant/core/releases/latest
   // https://github.com/home-assistant/core/pkgs/container/home-assistant
-  'home-assistant': $.new(registry='ghcr.io', name='home-assistant/home-assistant', version='2026.11.2'),
+  'home-assistant': $.new(registry='ghcr.io', name='home-assistant/home-assistant', version='2026.11.3'),
   // https://github.com/music-assistant/server/releases/latest
   // https://github.com/music-assistant/server/pkgs/container/server
   'music-assistant': $.new(registry='ghcr.io', name='music-assistant/server', version='2.10.13'),
@@ -77,12 +77,12 @@ local k = import 'k.libsonnet';
   'kube-rbac-proxy': $.new(registry='quay.io', name='brancz/kube-rbac-proxy', version='v0.23.1'),
 
   // https://github.com/grafana/grafana/releases/latest
-  grafana: $.new(name='grafana/grafana', version='13.3.1'),
+  grafana: $.new(name='grafana/grafana', version='13.3.2'),
   // https://github.com/kubernetes/kube-state-metrics/releases/latest
   'kube-state-metrics': $.new(registry='registry.k8s.io', name='kube-state-metrics/kube-state-metrics', version='v2.20.0'),
   // https://github.com/unpoller/unpoller/releases/latest
   // https://github.com/unpoller/unpoller/pkgs/container/unpoller
-  'unifi-exporter': $.new(registry='ghcr.io', name='unpoller/unpoller', version='v5.9.5'),
+  'unifi-exporter': $.new(registry='ghcr.io', name='unpoller/unpoller', version='v5.10.1'),
 
   // https://hub.docker.com/_/busybox#supported-tags-and-respective-dockerfile-links
   // https://busybox.net/
@@ -110,13 +110,13 @@ local k = import 'k.libsonnet';
   // See https://artifacthub.io/packages/helm/democratic-csi/democratic-csi
   democratic_csi:: {
     // https://github.com/kubernetes-csi/external-attacher/releases/latest
-    externalAttacher: $.new(registry='registry.k8s.io', name='sig-storage/csi-attacher', version='v4.13.0'),
+    externalAttacher: $.new(registry='registry.k8s.io', name='sig-storage/csi-attacher', version='v4.13.1'),
     // https://github.com/kubernetes-csi/external-provisioner/releases/latest
-    externalProvisioner: $.new(registry='registry.k8s.io', name='sig-storage/csi-provisioner', version='v6.4.0'),
+    externalProvisioner: $.new(registry='registry.k8s.io', name='sig-storage/csi-provisioner', version='v6.4.1'),
     // https://github.com/kubernetes-csi/external-resizer/releases/latest
-    externalResizer: $.new(registry='registry.k8s.io', name='sig-storage/csi-resizer', version='v2.3.0'),
+    externalResizer: $.new(registry='registry.k8s.io', name='sig-storage/csi-resizer', version='v2.3.1'),
     // https://github.com/kubernetes-csi/external-snapshotter/releases/latest
-    externalSnapshotter: $.new(registry='registry.k8s.io', name='sig-storage/csi-snapshotter', version='v8.7.0'),
+    externalSnapshotter: $.new(registry='registry.k8s.io', name='sig-storage/csi-snapshotter', version='v8.7.1'),
     // https://github.com/kubernetes-csi/external-health-monitor/releases/latest
     externalHealthMonitorController: $.new(registry='registry.k8s.io', name='sig-storage/csi-external-health-monitor-controller', version='v0.19.0'),
     // https://github.com/democratic-csi/democratic-csi/tags
@@ -124,7 +124,7 @@ local k = import 'k.libsonnet';
     driver: $.new(registry='ghcr.io', name='democratic-csi/democratic-csi', version='v1.9.5'),
     busybox: $.busybox,
     // See https://github.com/kubernetes-csi/node-driver-registrar/releases/latest
-    driverRegistrar: $.new(registry='registry.k8s.io', name='sig-storage/csi-node-driver-registrar', version='v2.18.0'),
+    driverRegistrar: $.new(registry='registry.k8s.io', name='sig-storage/csi-node-driver-registrar', version='v2.18.1'),
     // https://github.com/democratic-csi/csi-grpc-proxy/releases/latest
     csiProxy: $.new(registry='docker.io', name='democraticcsi/csi-grpc-proxy', version='v0.5.7'),
   },
@@ -224,7 +224,7 @@ local k = import 'k.libsonnet';
     // https://github.com/valkey-io/valkey-container/pkgs/container/valkey
     valkey: $.new(registry='ghcr.io', name='valkey-io/valkey', version='9.2.0-alpine'),
     // https://github.com/oliver006/redis_exporter/releases/latest
-    'redis-exporter': $.new(registry='ghcr.io', name='oliver006/redis_exporter', version='v1.98.0'),
+    'redis-exporter': $.new(registry='ghcr.io', name='oliver006/redis_exporter', version='v1.99.0'),
   },
 } +
 {
@@ -238,7 +238,7 @@ local k = import 'k.libsonnet';
 } +
 {
   // https://github.com/dancwilliams/protonmail-bridge-docker/releases/latest
-  'protonmail-bridge': $.new(registry='ghcr.io', name='dancwilliams/protonmail-bridge-docker', version='v3.27.2-3'),
+  'protonmail-bridge': $.new(registry='ghcr.io', name='dancwilliams/protonmail-bridge-docker', version='v3.27.2-4'),
 } +
 {
   // https://github.com/alam00000/bentopdf/releases/latest
