@@ -8,6 +8,7 @@ local image = import 'images.libsonnet';
 
 local es = (import 'github.com/jsonnet-libs/external-secrets-libsonnet/1.1/main.libsonnet').nogroup.v1.externalSecret;
 local cnpg = (import 'github.com/jsonnet-libs/cloudnative-pg-libsonnet/1.27.0/main.libsonnet').postgresql.v1;
+local pg = (import 'postgres.libsonnet');
 
 local prom = import 'github.com/jsonnet-libs/prometheus-operator-libsonnet/0.86/main.libsonnet';
 local pm = prom.monitoring.v1.podMonitor;
@@ -33,13 +34,13 @@ local endpoint = pm.spec.podMetricsEndpoints;
                 IMMICH_METRICS: 'true',
                 IMMICH_TELEMETRY_INCLUDE: 'all',
 
-                DB_HOSTNAME: 'immich-db-rw',
-                DB_USERNAME: 'immich',
-                DB_DATABASE_NAME: 'immich',
+                DB_HOSTNAME: $.db.pooler.metadata.name,
+                DB_USERNAME: $.db.role.spec.name,
+                DB_DATABASE_NAME: $.db.db.spec.name,
                 DB_PASSWORD: {
                   valueFrom: {
                     secretKeyRef: {
-                      name: 'immich-db-user',
+                      name: $.db.credentials.metadata.name,
                       key: 'password',
                     },
                   },
@@ -206,83 +207,21 @@ local endpoint = pm.spec.podMetricsEndpoints;
 
   namespace: k.core.v1.namespace.new('immich'),
 
-  db: {
-    labels:: { db: 'immich' },
-    poolerLabels:: $.db.labels { app: 'pooler' },
-
-    credentials:
-      $._config.externalSecret.new('immich-db-user', $.namespace.metadata.name) +
-      es.metadata.withLabels($.db.labels) +
-      es.spec.withData([
-        es.spec.data.withSecretKey('data') +
-        es.spec.data.remoteRef.withKey('2e7b9c48-8efb-4999-ad1b-b4c60139e6da'),
-      ]) +
-      es.spec.target.template.metadata.withLabels(
-        $.db.labels
-        {
-          'cnpg.io/reload': 'true',
-        }
-      ) +
-      es.spec.target.template.withType('kubernetes.io/basic-auth') +
-      es.spec.target.template.withEngineVersion('v2') +
-      es.spec.target.template.withData({
-        username: 'immich',
-        password: '{{ .data }}',
-      }),
-
+  db: pg.newCluster(
+    name='immich-db',
+    namespace=$.namespace.metadata.name,
+    externalSecretKey='2e7b9c48-8efb-4999-ad1b-b4c60139e6da',
+    database='immich',
+    user='immich',
+  ) {
     local cluster = cnpg.cluster,
-    cluster:
-      cluster.new('immich-db') +
-      cluster.metadata.withNamespace($.namespace.metadata.name) +
-      // Ubuntu 26.04 broke stacked profiles which prevents postgres from starting:
-      // See: https://www.technowizardry.net/2026/08/upgrading-linux-broke-postgres/#only-for-postgres
-      cluster.metadata.withAnnotations({
-        'container.apparmor.security.beta.kubernetes.io/initdb': 'unconfined',
-        'container.apparmor.security.beta.kubernetes.io/postgres': 'unconfined',
-      }) +
-      cluster.metadata.withLabels($.db.labels) +
-      cluster.spec.seccompProfile.withType('Unconfined') +
-      cluster.spec.withInstances(3) +
-      cluster.spec.affinity.withPodAntiAffinityType('required') +
+    cluster+:
       cluster.spec.withImageName(image['pg-vectorchord'].ref()) +
-      cluster.spec.storage.withSize('10Gi') +
-      cluster.spec.storage.pvcTemplate.withAccessModes('ReadWriteOnce') +
-      cluster.spec.storage.pvcTemplate.withStorageClassName('iscsi') +
       cluster.spec.postgresql.withShared_preload_libraries(['vchord']),
-
-    // TODO: Use jsonnet-libs when it gets updated to use this resource
-    role: {
-      apiVersion: 'postgresql.cnpg.io/v1',
-      kind: 'DatabaseRole',
-      metadata: {
-        name: 'immich',
-        namespace: $.namespace.metadata.name,
-        labels: $.db.labels,
-      },
-      spec: {
-        cluster: {
-          name: $.db.cluster.metadata.name,
-        },
-
-        name: 'immich',
-        comment: 'immich Database Account',
-        login: true,
-
-        passwordSecret: {
-          name: $.db.credentials.metadata.name,
-        },
-      },
-    },
 
     local db = cnpg.database,
     local extension = db.spec.extensions,
-    db:
-      db.new('immich-db') +
-      db.metadata.withNamespace($.namespace.metadata.name) +
-      db.metadata.withLabels($.db.labels) +
-      db.spec.withName('immich') +
-      db.spec.withOwner($.db.role.spec.name) +
-      db.spec.cluster.withName($.db.cluster.metadata.name) +
+    db+:
       db.spec.withExtensions([
         extension.withName('vector') +
         extension.withEnsure('present'),
@@ -296,49 +235,6 @@ local endpoint = pm.spec.podMetricsEndpoints;
         extension.withName('cube') +
         extension.withEnsure('present'),
       ]),
-
-    local pooler = cnpg.pooler,
-    local affinity = k.core.v1.podAffinityTerm,
-    pooler:
-      pooler.new('immich-pooler-rw') +
-      pooler.metadata.withNamespace($.namespace.metadata.name) +
-      pooler.metadata.withLabels($.db.poolerLabels) +
-      pooler.spec.cluster.withName($.db.cluster.metadata.name) +
-      pooler.spec.withInstances(3) +
-      pooler.spec.deploymentStrategy.rollingUpdate.withMaxSurge(0) +
-      pooler.spec.deploymentStrategy.rollingUpdate.withMaxUnavailable(1) +
-      pooler.spec.withType('rw') +
-      pooler.spec.pgbouncer.withPoolMode('session') +
-      pooler.spec.pgbouncer.withParameters({
-        max_client_conn: '1000',
-        default_pool_size: '10',
-      }) +
-      pooler.spec.template.metadata.withLabels($.db.poolerLabels) +
-      pooler.spec.template.spec.withContainers([/* not modified, but the field is required */]) +
-      pooler.spec.template.spec.affinity.podAntiAffinity.withRequiredDuringSchedulingIgnoredDuringExecution([
-        affinity.withTopologyKey('kubernetes.io/hostname') +
-        affinity.labelSelector.withMatchLabels($.db.poolerLabels) +
-        affinity.withMatchLabelKeys(['controller-revision-hash']),
-      ]),
-
-    podMonitor: {
-      cluster:
-        pm.new('immich-db') +
-        pm.spec.withPodMetricsEndpoints([
-          endpoint.withPort('metrics'),
-        ]) +
-        pm.spec.selector.withMatchLabels({
-          'cnpg.io/cluster': 'immich-db',
-        }),
-
-      pooler:
-        pm.new('immich-pooler-rw') +
-        pm.metadata.withLabels($.db.poolerLabels) +
-        pm.spec.withPodMetricsEndpoints([
-          endpoint.withPort('metrics'),
-        ]) +
-        pm.spec.selector.withMatchLabels($.db.poolerLabels),
-    },
   },
 
   library: {

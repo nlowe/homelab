@@ -4,11 +4,7 @@ local g = (import 'github.com/jsonnet-libs/gateway-api-libsonnet/1.4/main.libson
 local image = import 'images.libsonnet';
 
 local es = (import 'github.com/jsonnet-libs/external-secrets-libsonnet/1.1/main.libsonnet').nogroup.v1.externalSecret;
-local cnpg = (import 'github.com/jsonnet-libs/cloudnative-pg-libsonnet/1.27.0/main.libsonnet').postgresql.v1;
-
-local prom = import 'github.com/jsonnet-libs/prometheus-operator-libsonnet/0.86/main.libsonnet';
-local pm = prom.monitoring.v1.podMonitor;
-local endpoint = pm.spec.podMetricsEndpoints;
+local pg = (import 'postgres.libsonnet');
 
 (import 'homelab.libsonnet') +
 {
@@ -17,127 +13,13 @@ local endpoint = pm.spec.podMetricsEndpoints;
 
   namespace: k.core.v1.namespace.new('conatus'),
 
-  db: {
-    labels:: { db: 'conatus' },
-    poolerLabels:: $.db.labels { app: 'pooler' },
-
-    credentials:
-      $._config.externalSecret.new('conatus-db-user', $.namespace.metadata.name) +
-      es.metadata.withLabels($.db.labels) +
-      es.spec.withData([
-        es.spec.data.withSecretKey('data') +
-        es.spec.data.remoteRef.withKey('717f1282-5e79-4b06-8583-b4d60125da54'),
-      ]) +
-      es.spec.target.template.metadata.withLabels(
-        $.db.labels
-        {
-          'cnpg.io/reload': 'true',
-        }
-      ) +
-      es.spec.target.template.withType('kubernetes.io/basic-auth') +
-      es.spec.target.template.withEngineVersion('v2') +
-      es.spec.target.template.withData({
-        username: 'conatus',
-        password: '{{ .data }}',
-        uri: 'postgresql://conatus:{{ .data | urlquery }}@conatus-db-rw.conatus.svc.cluster.local.:5432/conatus',
-      }),
-
-    local cluster = cnpg.cluster,
-    cluster:
-      cluster.new('conatus-db') +
-      cluster.metadata.withNamespace($.namespace.metadata.name) +
-      // Ubuntu 26.04 broke stacked profiles which prevents postgres from starting:
-      // See: https://www.technowizardry.net/2026/08/upgrading-linux-broke-postgres/#only-for-postgres
-      cluster.metadata.withAnnotations({
-        'container.apparmor.security.beta.kubernetes.io/initdb': 'unconfined',
-        'container.apparmor.security.beta.kubernetes.io/postgres': 'unconfined',
-      }) +
-      cluster.metadata.withLabels($.db.labels) +
-      cluster.spec.seccompProfile.withType('Unconfined') +
-      cluster.spec.withInstances(3) +
-      cluster.spec.affinity.withPodAntiAffinityType('required') +
-      cluster.spec.withImageName(image.pg.ref()) +
-      cluster.spec.storage.withSize('10Gi') +
-      cluster.spec.storage.pvcTemplate.withAccessModes('ReadWriteOnce') +
-      cluster.spec.storage.pvcTemplate.withStorageClassName('iscsi'),
-
-    // TODO: Use jsonnet-libs when it gets updated to use this resource
-    role: {
-      apiVersion: 'postgresql.cnpg.io/v1',
-      kind: 'DatabaseRole',
-      metadata: {
-        name: 'conatus',
-        namespace: $.namespace.metadata.name,
-        labels: $.db.labels,
-      },
-      spec: {
-        cluster: {
-          name: $.db.cluster.metadata.name,
-        },
-
-        name: 'conatus',
-        comment: 'conatus Database Account',
-        login: true,
-
-        passwordSecret: {
-          name: $.db.credentials.metadata.name,
-        },
-      },
-    },
-
-    local db = cnpg.database,
-    db:
-      db.new('conatus-db') +
-      db.metadata.withNamespace($.namespace.metadata.name) +
-      db.metadata.withLabels($.db.labels) +
-      db.spec.withName('conatus') +
-      db.spec.withOwner($.db.role.spec.name) +
-      db.spec.cluster.withName($.db.cluster.metadata.name),
-
-    local pooler = cnpg.pooler,
-    local affinity = k.core.v1.podAffinityTerm,
-    pooler:
-      pooler.new('conatus-pooler-rw') +
-      pooler.metadata.withNamespace($.namespace.metadata.name) +
-      pooler.metadata.withLabels($.db.poolerLabels) +
-      pooler.spec.cluster.withName($.db.cluster.metadata.name) +
-      pooler.spec.withInstances(3) +
-      pooler.spec.deploymentStrategy.rollingUpdate.withMaxSurge(0) +
-      pooler.spec.deploymentStrategy.rollingUpdate.withMaxUnavailable(1) +
-      pooler.spec.withType('rw') +
-      pooler.spec.pgbouncer.withPoolMode('session') +
-      pooler.spec.pgbouncer.withParameters({
-        max_client_conn: '1000',
-        default_pool_size: '10',
-      }) +
-      pooler.spec.template.metadata.withLabels($.db.poolerLabels) +
-      pooler.spec.template.spec.withContainers([/* not modified, but the field is required */]) +
-      pooler.spec.template.spec.affinity.podAntiAffinity.withRequiredDuringSchedulingIgnoredDuringExecution([
-        affinity.withTopologyKey('kubernetes.io/hostname') +
-        affinity.labelSelector.withMatchLabels($.db.poolerLabels) +
-        affinity.withMatchLabelKeys(['controller-revision-hash']),
-      ]),
-
-    podMonitor: {
-      cluster:
-        pm.new('conatus-db') +
-        pm.metadata.withLabels($.db.labels) +
-        pm.spec.withPodMetricsEndpoints([
-          endpoint.withPort('metrics'),
-        ]) +
-        pm.spec.selector.withMatchLabels({
-          'cnpg.io/cluster': 'conatus-db',
-        }),
-
-      pooler:
-        pm.new('conatus-pooler-rw') +
-        pm.metadata.withLabels($.db.poolerLabels) +
-        pm.spec.withPodMetricsEndpoints([
-          endpoint.withPort('metrics'),
-        ]) +
-        pm.spec.selector.withMatchLabels($.db.poolerLabels),
-    },
-  },
+  db: pg.newCluster(
+    name='conatus-db',
+    namespace=$.namespace.metadata.name,
+    externalSecretKey='717f1282-5e79-4b06-8583-b4d60125da54',
+    database='conatus',
+    user='conatus',
+  ),
 
   authSecret:
     $._config.externalSecret.new('conatus-auth-secret', $.namespace.metadata.name) +
