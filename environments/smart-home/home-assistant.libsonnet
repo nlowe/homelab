@@ -4,12 +4,24 @@ local g = (import 'github.com/jsonnet-libs/gateway-api-libsonnet/1.4/main.libson
 local prom = import 'github.com/jsonnet-libs/prometheus-operator-libsonnet/0.86/main.libsonnet';
 
 local es = (import 'github.com/jsonnet-libs/external-secrets-libsonnet/1.1/main.libsonnet').nogroup.v1.externalSecret;
+local cnpg = (import 'github.com/jsonnet-libs/cloudnative-pg-libsonnet/1.27.0/main.libsonnet').postgresql.v1;
+local pg = (import 'postgres.libsonnet');
 
 local image = import 'images.libsonnet';
 
 {
   homeAssistant: {
     labels:: { app: 'hass' },
+
+    recorderDatabase: pg.newCluster(
+      name='home-assistant-recorder',
+      namespace=$.namespace.metadata.name,
+      externalSecretKey='5466eef5-33b3-4a69-a5c0-b5140003c4ca',
+      storage='50Gi',
+    ) {
+      local db = cnpg.database,
+      db+: db.spec.withEncoding('utf8'),
+    },
 
     service: {
       local svc = k.core.v1.service,
@@ -78,6 +90,9 @@ local image = import 'images.libsonnet';
         container.resources.withLimits({ memory: '8Gi' }) +
         container.withPorts([{ name: 'http', containerPort: 8123 }]) +
         container.securityContext.withPrivileged(true) +
+        container.withEnv([
+          env.fromSecretRef('RECORDER_CONNECTION_STRING', $.homeAssistant.recorderDatabase.credentials.metadata.name, 'uri'),
+        ]) +
         container.withVolumeMounts([
           mount.withMountPath('/config') +
           mount.withName('data'),
