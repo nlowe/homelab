@@ -1,5 +1,3 @@
-local k = import 'k.libsonnet';
-
 local pg = (import 'postgres.libsonnet');
 
 {
