@@ -8,7 +8,7 @@
           "subdir": "operations/alloy-mixin"
         }
       },
-      "version": "v1.18.1"
+      "version": "v1.22.0"
     },
     {
       "source": {
@@ -17,7 +17,7 @@
           "subdir": "operations/alloy-syntax-jsonnet"
         }
       },
-      "version": "v1.18.1"
+      "version": "v1.22.0"
     },
     {
       "source": {
@@ -44,7 +44,7 @@
           "subdir": "production/ksonnet/loki"
         }
       },
-      "version": "v3.7.6"
+      "version": "v3.7.11"
     },
     {
       "source": {
@@ -53,7 +53,7 @@
           "subdir": "production/loki-mixin"
         }
       },
-      "version": "v3.7.6"
+      "version": "v3.7.11"
     },
     {
       "source": {
@@ -62,7 +62,7 @@
           "subdir": "operations/mimir"
         }
       },
-      "version": "mimir-3.2.0"
+      "version": "mimir-3.2.7"
     },
     {
       "source": {
@@ -71,7 +71,7 @@
           "subdir": "operations/mimir-mixin"
         }
       },
-      "version": "mimir-3.2.0"
+      "version": "mimir-3.2.7"
     },
     {
       "source": {
@@ -80,13 +80,13 @@
           "subdir": "operations/rollout-operator"
         }
       },
-      "version": "v0.39.0"
+      "version": "v0.42.1"
     },
     {
       "source": {
         "git": {
           "remote": "https://github.com/jsonnet-libs/cert-manager-libsonnet.git",
-          "subdir": "1.19"
+          "subdir": "1.21"
         }
       },
       "version": "main"
@@ -122,7 +122,7 @@
       "source": {
         "git": {
           "remote": "https://github.com/jsonnet-libs/external-secrets-libsonnet.git",
-          "subdir": "1.1"
+          "subdir": "2.5"
         }
       },
       "version": "main"
@@ -131,7 +131,7 @@
       "source": {
         "git": {
           "remote": "https://github.com/jsonnet-libs/gateway-api-libsonnet.git",
-          "subdir": "1.4"
+          "subdir": "1.5"
         }
       },
       "version": "main"
@@ -140,7 +140,7 @@
       "source": {
         "git": {
           "remote": "https://github.com/jsonnet-libs/k8s-libsonnet.git",
-          "subdir": "1.35"
+          "subdir": "1.36"
         }
       },
       "version": "main"
@@ -149,7 +149,7 @@
       "source": {
         "git": {
           "remote": "https://github.com/jsonnet-libs/prometheus-operator-libsonnet.git",
-          "subdir": "0.86"
+          "subdir": "0.94"
         }
       },
       "version": "main"
@@ -188,7 +188,7 @@
           "subdir": "jsonnet/kube-state-metrics"
         }
       },
-      "version": "v2.19.1"
+      "version": "v2.20.0"
     },
     {
       "source": {
@@ -197,7 +197,7 @@
           "subdir": "jsonnet/kube-state-metrics-mixin"
         }
       },
-      "version": "v2.19.1"
+      "version": "v2.20.0"
     },
     {
       "source": {
@@ -206,7 +206,7 @@
           "subdir": "jsonnet/prometheus-operator"
         }
       },
-      "version": "v0.93.1"
+      "version": "v0.95.2"
     },
     {
       "source": {
@@ -215,7 +215,7 @@
           "subdir": "deploy"
         }
       },
-      "version": "v0.0.37"
+      "version": "v0.0.38"
     }
   ],
   "legacyImports": true

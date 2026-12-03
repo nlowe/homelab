@@ -35,22 +35,23 @@ local k = import 'k.libsonnet';
   //   curl -sfL https://get.rke2.io | INSTALL_RKE2_CHANNEL=stable sh -
   //
   // TODO: Nodes have kernel.apparmor_restrict_unprivileged_unconfined=0
-  // Once https://github.com/containerd/containerd/issues/12886 is fixed,
-  // delete /etc/sysctl.d/20-apparmor.conf and reboot nodes.
+  // Once https://github.com/containerd/containerd/issues/12886 is fixed
+  // (in https://github.com/containerd/containerd/pull/12887), delete
+  // /etc/sysctl.d/20-apparmor.conf and reboot nodes.
 
   // https://github.com/cloudflare/cloudflared/releases/latest
   cloudflared: $.new(name='cloudflare/cloudflared', version='2026.11.2'),
 
   // https://github.com/esphome/esphome/releases/latest
   // https://github.com/esphome/esphome/pkgs/container/esphome
-  esphome: $.new(registry='ghcr.io', name='esphome/esphome', version='2026.11.1'),
+  esphome: $.new(registry='ghcr.io', name='esphome/esphome', version='2026.11.2'),
 
   // https://github.com/home-assistant/core/releases/latest
   // https://github.com/home-assistant/core/pkgs/container/home-assistant
-  'home-assistant': $.new(registry='ghcr.io', name='home-assistant/home-assistant', version='2026.11.3'),
+  'home-assistant': $.new(registry='ghcr.io', name='home-assistant/home-assistant', version='2026.12.0'),
   // https://github.com/music-assistant/server/releases/latest
   // https://github.com/music-assistant/server/pkgs/container/server
-  'music-assistant': $.new(registry='ghcr.io', name='music-assistant/server', version='2.10.13'),
+  'music-assistant': $.new(registry='ghcr.io', name='music-assistant/server', version='2.10.15'),
   // https://github.com/OHF-Voice/wyoming-piper/releases/latest
   // https://hub.docker.com/r/rhasspy/wyoming-piper/tags
   piper: $.new(name='rhasspy/wyoming-piper', version='2.5.4'),
@@ -62,13 +63,13 @@ local k = import 'k.libsonnet';
   // https://github.com/sensy-one/home-assistant-addons/pkgs/container/zone-editor
   'sensy-one-zone-editor': $.new(registry='ghcr.io', name='sensy-one/zone-editor', version='v1.4.9'),
   // https://github.com/zwave-js/zwave-js-ui/releases/latest
-  'zwave-js-ui': $.new(name='zwavejs/zwave-js-ui', version='11.27.0'),
+  'zwave-js-ui': $.new(name='zwavejs/zwave-js-ui', version='11.27.1'),
   // https://hub.docker.com/r/vernemq/vernemq/tags
   // https://github.com/vernemq/vernemq/releases/latest
   vernemq: $.new(name='vernemq/vernemq', version='2.2.1-alpine'),
   // https://github.com/Koenkk/zigbee2mqtt/releases/latest
   // https://github.com/koenkk/zigbee2mqtt/pkgs/container/zigbee2mqtt
-  zigbee2mqtt: $.new(registry='ghcr.io', name='koenkk/zigbee2mqtt', version='2.14.3'),
+  zigbee2mqtt: $.new(registry='ghcr.io', name='koenkk/zigbee2mqtt', version='2.14.4'),
   // https://github.com/mikefarah/yq/releases/latest
   // https://github.com/mikefarah/yq/pkgs/container/yq
   yq: $.new(registry='ghcr.io', name='mikefarah/yq', version='4.54.3'),
@@ -82,7 +83,7 @@ local k = import 'k.libsonnet';
   'kube-state-metrics': $.new(registry='registry.k8s.io', name='kube-state-metrics/kube-state-metrics', version='v2.20.0'),
   // https://github.com/unpoller/unpoller/releases/latest
   // https://github.com/unpoller/unpoller/pkgs/container/unpoller
-  'unifi-exporter': $.new(registry='ghcr.io', name='unpoller/unpoller', version='v5.10.1'),
+  'unifi-exporter': $.new(registry='ghcr.io', name='unpoller/unpoller', version='v5.10.2'),
 
   // https://hub.docker.com/_/busybox#supported-tags-and-respective-dockerfile-links
   // https://busybox.net/
@@ -101,9 +102,9 @@ local k = import 'k.libsonnet';
   // See https://artifacthub.io/packages/helm/cert-manager/cert-manager-csi-driver
   'cert-manager-csi-driver': $.new(registry='quay.io', name='jetstack/cert-manager-csi-driver', version='v0.16.1'),
   // See https://quay.io/repository/jetstack/csi-node-driver-registrar?tab=tags
-  'csi-node-driver-registrar': $.new(registry='quay.io', name='jetstack/csi-node-driver-registrar', version='v2.18.0'),
+  'csi-node-driver-registrar': $.new(registry='quay.io', name='jetstack/csi-node-driver-registrar', version='v2.18.1'),
   // See https://quay.io/repository/jetstack/livenessprobe?tab=tags&tag=latest
-  'sig-storage-livenessprobe': $.new(registry='quay.io', name='jetstack/livenessprobe', version='v2.20.0'),
+  'sig-storage-livenessprobe': $.new(registry='quay.io', name='jetstack/livenessprobe', version='v2.20.1'),
 } +
 {
   // From charts/democratic-csi
@@ -142,6 +143,8 @@ local k = import 'k.libsonnet';
   // https://github.com/grafana/rollout-operator/releases/latest
   grafana_rollout_operator: $.new(name='grafana/rollout-operator', version='v0.42.1'),
   // https://github.com/memcached/memcached/tags
+  // https://hub.docker.com/_/memcached
+  // v1.6.46 has been released, but images have not: https://github.com/docker-library/memcached/issues/110
   memcached: $.new(name='memcached', version='1.6.45-alpine'),
   // See https://github.com/prometheus/memcached_exporter/releases/latest
   memcachedExporter: $.new(name='prom/memcached-exporter', version='v0.18.0'),
@@ -151,7 +154,7 @@ local k = import 'k.libsonnet';
   // See https://github.com/grafana/loki/blob/main/production/ksonnet/loki/images.libsonnet
   // See https://github.com/grafana/loki/blob/main/production/ksonnet/loki/rollout-operator.libsonnet
   loki:: {
-    loki: $.new(name='grafana/loki', version='3.7.10'),
+    loki: $.new(name='grafana/loki', version='3.7.11'),
     memcached: $.memcached,
     memcachedExporter: $.memcachedExporter,
     rollout_operator: $.grafana_rollout_operator,
@@ -161,7 +164,7 @@ local k = import 'k.libsonnet';
   // https://github.com/grafana/mimir/releases/latest
   // See https://github.com/grafana/mimir/blob/main/operations/mimir/images.libsonnet
   mimir:: {
-    mimir: $.new(name='grafana/mimir', version='3.2.6'),
+    mimir: $.new(name='grafana/mimir', version='3.2.7'),
     query_tee: $.new(name='grafana/query-tee', version=self.mimir.version),
     continuous_test: $.new(name='grafana/mimir-continuous-test', version=self.mimir.version),
     memcached: $.memcached,
@@ -172,7 +175,7 @@ local k = import 'k.libsonnet';
 {
   // https://github.com/rancher/local-path-provisioner/releases/latest
   // See https://github.com/rancher/local-path-provisioner/blob/master/deploy/local-path-storage.yaml
-  'local-path-provisioner': $.new(name='rancher/local-path-provisioner', version='v0.0.37'),
+  'local-path-provisioner': $.new(name='rancher/local-path-provisioner', version='v0.0.38'),
 } +
 {
   // https://artifacthub.io/packages/helm/external-secrets-operator/external-secrets
@@ -218,11 +221,11 @@ local k = import 'k.libsonnet';
 
     // https://github.com/tedornitier/immich-pet-tagger/releases/latest
     // https://github.com/tedornitier/immich-pet-tagger/pkgs/container/immich-pet-tagger
-    'pet-tagger': $.new(registry='ghcr.io', name='tedornitier/immich-pet-tagger', version='v1.10.0-cpu'),
+    'pet-tagger': $.new(registry='ghcr.io', name='tedornitier/immich-pet-tagger', version='v1.11.0-cpu'),
 
     // https://github.com/valkey-io/valkey/releases/latest
     // https://github.com/valkey-io/valkey-container/pkgs/container/valkey
-    valkey: $.new(registry='ghcr.io', name='valkey-io/valkey', version='9.2.0-alpine'),
+    valkey: $.new(registry='ghcr.io', name='valkey-io/valkey', version='9.2.1-alpine'),
     // https://github.com/oliver006/redis_exporter/releases/latest
     'redis-exporter': $.new(registry='ghcr.io', name='oliver006/redis_exporter', version='v1.99.0'),
   },
@@ -230,7 +233,7 @@ local k = import 'k.libsonnet';
 {
   conatus:: {
     // https://github.com/nojusmorkunas/conatus/releases/latest
-    version:: '1.5.2',
+    version:: '1.6.0',
 
     conatus: $.new(registry='ghcr.io', name='nojusmorkunas/conatus', version=self.version),
     'conatus-ops': $.new(registry='ghcr.io', name='nojusmorkunas/conatus', version='%s-ops' % self.version),
@@ -238,7 +241,7 @@ local k = import 'k.libsonnet';
 } +
 {
   // https://github.com/dancwilliams/protonmail-bridge-docker/releases/latest
-  'protonmail-bridge': $.new(registry='ghcr.io', name='dancwilliams/protonmail-bridge-docker', version='v3.27.2-4'),
+  'protonmail-bridge': $.new(registry='ghcr.io', name='dancwilliams/protonmail-bridge-docker', version='v3.27.2-5'),
 } +
 {
   // https://github.com/alam00000/bentopdf/releases/latest

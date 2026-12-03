@@ -215,11 +215,11 @@
       "source": {
         "git": {
           "remote": "https://github.com/jsonnet-libs/cert-manager-libsonnet.git",
-          "subdir": "1.19"
+          "subdir": "1.21"
         }
       },
-      "version": "ae8dca53562a92f87ed183b9d4b02bff69b51c39",
-      "sum": "PgUZyMDmXf6KwDtjWNT3YWKg1kLt/MkTSQZjf6Ni+G8="
+      "version": "564e14d00bcbeb3ca797ff158fb96b09def8314d",
+      "sum": "4P0RbJsETHrDH+QirQbps40I1Or/SG4Q8NSzMv5/kmw="
     },
     {
       "source": {
@@ -255,31 +255,31 @@
       "source": {
         "git": {
           "remote": "https://github.com/jsonnet-libs/external-secrets-libsonnet.git",
-          "subdir": "1.1"
+          "subdir": "2.5"
         }
       },
-      "version": "ddce992764944c4e8e93de79a593a4c8a9768ed2",
-      "sum": "ryxHLodoGQq0pCFAhCtINjKrs4umCDkP+8BekFdX/9I="
+      "version": "446bfb10ac037ee94bdfd8e44c62fa9d736a9d9e",
+      "sum": "rAIaR3G24kqm0eC9nuCnqHaRDqvaVeJDzrzvME6vWMw="
     },
     {
       "source": {
         "git": {
           "remote": "https://github.com/jsonnet-libs/gateway-api-libsonnet.git",
-          "subdir": "1.4"
+          "subdir": "1.5"
         }
       },
       "version": "3fa622d87a7ec729c063e6d83a3911c726c83414",
-      "sum": "WCOA1KwDTExIvUmz6GYMHvfPrUcN+8G3tsdqvVCC1e4="
+      "sum": "mhi0HdXGwpESFA6/IDE2btERJRoU24mbtIVjHP62in4="
     },
     {
       "source": {
         "git": {
           "remote": "https://github.com/jsonnet-libs/k8s-libsonnet.git",
-          "subdir": "1.35"
+          "subdir": "1.36"
         }
       },
-      "version": "ee5c4c5ee02571eaf82f1170c60af47eee5496be",
-      "sum": "B+1kudlxnkbH6warwOHHh+gmADl2w5VFJQ5D0SxcO6M="
+      "version": "f66023fcddc92e89c3e81bd49c1f528a984505ef",
+      "sum": "LT3S/ls5EJMpoFwoY1lktajXYnhJDURQNy+RqieefLY="
     },
     {
       "source": {
@@ -296,11 +296,11 @@
       "source": {
         "git": {
           "remote": "https://github.com/jsonnet-libs/prometheus-operator-libsonnet.git",
-          "subdir": "0.86"
+          "subdir": "0.94"
         }
       },
-      "version": "91d2d9355cbef02035d84e54ac6bebcf9d29afa7",
-      "sum": "a/ustu0QeOJfq/yGjpK8peBCP8UfPkS6WLsZ02rLWWo="
+      "version": "77fa171eeb3922dcb99ee2f9b93681fe33b9089c",
+      "sum": "+jvSTAC5A3CMNDbV7eF+5gV8MrQpKT1yaMKNuUWuKNw="
     },
     {
       "source": {

@@ -2,10 +2,10 @@ local k = import 'k.libsonnet';
 
 local image = import 'images.libsonnet';
 
-local es = (import 'github.com/jsonnet-libs/external-secrets-libsonnet/1.1/main.libsonnet').nogroup.v1.externalSecret;
+local es = (import 'github.com/jsonnet-libs/external-secrets-libsonnet/2.5/main.libsonnet').nogroup.v1.externalSecret;
 local cnpg = (import 'github.com/jsonnet-libs/cloudnative-pg-libsonnet/1.27.0/main.libsonnet').postgresql.v1;
 
-local prom = import 'github.com/jsonnet-libs/prometheus-operator-libsonnet/0.86/main.libsonnet';
+local prom = import 'github.com/jsonnet-libs/prometheus-operator-libsonnet/0.94/main.libsonnet';
 local pm = prom.monitoring.v1.podMonitor;
 local endpoint = pm.spec.podMetricsEndpoints;
 
