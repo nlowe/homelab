@@ -26,7 +26,7 @@ requires:
 - chart: jetstack/cert-manager-csi-driver
   version: v0.16.1
 - chart: grafana/alloy
-  version: 1.16.0
+  version: 1.16.1
 - chart: externalSecrets/external-secrets
   version: v2.15.0
 - chart: externalSecretsGHCR/bitwarden-sdk-server
@@ -34,7 +34,7 @@ requires:
 - chart: local-path-provisioner/local-path-provisioner
   version: 0.0.37
 - chart: cnpg/cloudnative-pg
-  version: v0.29.2
+  version: v0.30.0
 - chart: immich/immich
   version: 0.13.4
 version: 1

@@ -40,30 +40,30 @@ local k = import 'k.libsonnet';
   // /etc/sysctl.d/20-apparmor.conf and reboot nodes.
 
   // https://github.com/cloudflare/cloudflared/releases/latest
-  cloudflared: $.new(name='cloudflare/cloudflared', version='2026.11.2'),
+  cloudflared: $.new(name='cloudflare/cloudflared', version='2026.12.0'),
 
   // https://github.com/esphome/esphome/releases/latest
   // https://github.com/esphome/esphome/pkgs/container/esphome
-  esphome: $.new(registry='ghcr.io', name='esphome/esphome', version='2026.11.2'),
+  esphome: $.new(registry='ghcr.io', name='esphome/esphome', version='2026.11.3'),
 
   // https://github.com/home-assistant/core/releases/latest
   // https://github.com/home-assistant/core/pkgs/container/home-assistant
-  'home-assistant': $.new(registry='ghcr.io', name='home-assistant/home-assistant', version='2026.12.0'),
+  'home-assistant': $.new(registry='ghcr.io', name='home-assistant/home-assistant', version='2026.12.2'),
   // https://github.com/music-assistant/server/releases/latest
   // https://github.com/music-assistant/server/pkgs/container/server
-  'music-assistant': $.new(registry='ghcr.io', name='music-assistant/server', version='2.10.15'),
+  'music-assistant': $.new(registry='ghcr.io', name='music-assistant/server', version='2.10.16'),
   // https://github.com/OHF-Voice/wyoming-piper/releases/latest
   // https://hub.docker.com/r/rhasspy/wyoming-piper/tags
-  piper: $.new(name='rhasspy/wyoming-piper', version='2.5.4'),
+  piper: $.new(name='rhasspy/wyoming-piper', version='2.5.5'),
   // https://github.com/OHF-Voice/wyoming-faster-whisper/releases/latest
   // https://hub.docker.com/r/rhasspy/wyoming-whisper/tags
-  whisper: $.new(name='rhasspy/wyoming-whisper', version='3.9.1'),
+  whisper: $.new(name='rhasspy/wyoming-whisper', version='3.12.0'),
 
   // https://github.com/sensy-one/home-assistant-addons
   // https://github.com/sensy-one/home-assistant-addons/pkgs/container/zone-editor
   'sensy-one-zone-editor': $.new(registry='ghcr.io', name='sensy-one/zone-editor', version='v1.4.9'),
   // https://github.com/zwave-js/zwave-js-ui/releases/latest
-  'zwave-js-ui': $.new(name='zwavejs/zwave-js-ui', version='11.27.1'),
+  'zwave-js-ui': $.new(name='zwavejs/zwave-js-ui', version='11.28.0'),
   // https://hub.docker.com/r/vernemq/vernemq/tags
   // https://github.com/vernemq/vernemq/releases/latest
   vernemq: $.new(name='vernemq/vernemq', version='2.2.1-alpine'),
@@ -78,12 +78,12 @@ local k = import 'k.libsonnet';
   'kube-rbac-proxy': $.new(registry='quay.io', name='brancz/kube-rbac-proxy', version='v0.23.1'),
 
   // https://github.com/grafana/grafana/releases/latest
-  grafana: $.new(name='grafana/grafana', version='13.3.2'),
+  grafana: $.new(name='grafana/grafana', version='13.4.0'),
   // https://github.com/kubernetes/kube-state-metrics/releases/latest
-  'kube-state-metrics': $.new(registry='registry.k8s.io', name='kube-state-metrics/kube-state-metrics', version='v2.20.0'),
+  'kube-state-metrics': $.new(registry='registry.k8s.io', name='kube-state-metrics/kube-state-metrics', version='v2.21.0'),
   // https://github.com/unpoller/unpoller/releases/latest
   // https://github.com/unpoller/unpoller/pkgs/container/unpoller
-  'unifi-exporter': $.new(registry='ghcr.io', name='unpoller/unpoller', version='v5.10.2'),
+  'unifi-exporter': $.new(registry='ghcr.io', name='unpoller/unpoller', version='v5.12.0'),
 
   // https://hub.docker.com/_/busybox#supported-tags-and-respective-dockerfile-links
   // https://busybox.net/
@@ -134,18 +134,17 @@ local k = import 'k.libsonnet';
   // From charts/alloy
   // See https://artifacthub.io/packages/helm/grafana/alloy
   // https://github.com/grafana/alloy/releases/latest
-  alloy: $.new(registry='docker.io', name='grafana/alloy', version='v1.22.0'),
+  alloy: $.new(registry='docker.io', name='grafana/alloy', version='v1.22.1'),
   // https://github.com/prometheus-operator/prometheus-operator/releases/latest
   // https://github.com/prometheus-operator/prometheus-operator/pkgs/container/prometheus-config-reloader
   'prometheus-config-reloader': $.new(registry='ghcr.io', name='prometheus-operator/prometheus-config-reloader', version='v0.95.2'),
 } +
 {
   // https://github.com/grafana/rollout-operator/releases/latest
-  grafana_rollout_operator: $.new(name='grafana/rollout-operator', version='v0.42.1'),
+  grafana_rollout_operator: $.new(name='grafana/rollout-operator', version='v0.43.0'),
   // https://github.com/memcached/memcached/tags
   // https://hub.docker.com/_/memcached
-  // v1.6.46 has been released, but images have not: https://github.com/docker-library/memcached/issues/110
-  memcached: $.new(name='memcached', version='1.6.45-alpine'),
+  memcached: $.new(name='memcached', version='1.6.46-alpine'),
   // See https://github.com/prometheus/memcached_exporter/releases/latest
   memcachedExporter: $.new(name='prom/memcached-exporter', version='v0.18.0'),
 }
@@ -181,7 +180,7 @@ local k = import 'k.libsonnet';
   // https://artifacthub.io/packages/helm/external-secrets-operator/external-secrets
 
   // https://github.com/external-secrets/external-secrets/releases/latest
-  'external-secrets': $.new(registry='oci.external-secrets.io', name='external-secrets/external-secrets', version='v2.15.0'),
+  'external-secrets': $.new(registry='ghcr.io', name='external-secrets/external-secrets', version='v2.15.0'),
   // https://github.com/external-secrets/bitwarden-sdk-server/releases/latest
   'bitwarden-sdk-server': $.new(registry='ghcr.io', name='external-secrets/bitwarden-sdk-server', version='v0.8.1'),
 } +
@@ -192,11 +191,9 @@ local k = import 'k.libsonnet';
   qolsysgw: $.new(name='nlowe/qolsysgw', version='v1.7.1-appdaemon4.5.16'),
 } +
 {
-  // TODO: PG19 support in cnpg 1.31+?
-
   // https://github.com/cloudnative-pg/cloudnative-pg/releases/latest
   // https://github.com/cloudnative-pg/charts/releases
-  'cloudnative-pg': $.new(registry='ghcr.io', name='cloudnative-pg/cloudnative-pg', version='1.30.2'),
+  'cloudnative-pg': $.new(registry='ghcr.io', name='cloudnative-pg/cloudnative-pg', version='1.31.0'),
 
   // https://github.com/cloudnative-pg/pgbouncer-containers/pkgs/container/pgbouncer
   pgbouncer: $.new(registry='ghcr.io', name='cloudnative-pg/pgbouncer', version='1.26.1'),
@@ -204,10 +201,11 @@ local k = import 'k.libsonnet';
   // https://github.com/cloudnative-pg/artifacts/blob/main/image-catalogs/catalog-standard-trixie.yaml
   // https://github.com/cloudnative-pg/postgres-containers
   // https://github.com/cloudnative-pg/postgres-containers/pkgs/container/postgresql
-  pg: $.new(registry='ghcr.io', name='cloudnative-pg/postgresql', version='18.7-standard-trixie'),
+  pg: $.new(registry='ghcr.io', name='cloudnative-pg/postgresql', version='19.0-standard-trixie'),
 
   // https://github.com/tensorchord/cloudnative-vectorchord/blob/main/versions.yaml
   // https://github.com/tensorchord/cloudnative-vectorchord/pkgs/container/cloudnative-vectorchord
+  // TODO: No postgres 19.0 image: https://github.com/tensorchord/cloudnative-vectorchord/issues/115
   'pg-vectorchord': $.new(registry='ghcr.io', name='tensorchord/cloudnative-vectorchord', version='18.6-1.1.1'),
 } +
 {
@@ -225,7 +223,7 @@ local k = import 'k.libsonnet';
 
     // https://github.com/valkey-io/valkey/releases/latest
     // https://github.com/valkey-io/valkey-container/pkgs/container/valkey
-    valkey: $.new(registry='ghcr.io', name='valkey-io/valkey', version='9.2.1-alpine'),
+    valkey: $.new(registry='ghcr.io', name='valkey-io/valkey', version='9.2.2-alpine'),
     // https://github.com/oliver006/redis_exporter/releases/latest
     'redis-exporter': $.new(registry='ghcr.io', name='oliver006/redis_exporter', version='v1.99.0'),
   },
