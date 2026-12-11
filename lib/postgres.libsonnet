@@ -58,6 +58,9 @@ local endpoint = pm.spec.podMetricsEndpoints;
       cluster.spec.withInstances(3) +
       cluster.spec.affinity.withPodAntiAffinityType('required') +
       cluster.spec.withImageName(imageRef) +
+      cluster.spec.postgresql.synchronous.withMethod('any') +
+      cluster.spec.postgresql.synchronous.withNumber(1) +
+      cluster.spec.postgresql.synchronous.withDataDurability('required') +
       cluster.spec.storage.withSize(storage) +
       cluster.spec.storage.pvcTemplate.withAccessModes('ReadWriteOnce') +
       cluster.spec.storage.pvcTemplate.withStorageClassName('iscsi'),
