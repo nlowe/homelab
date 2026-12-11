@@ -33,6 +33,7 @@ local k = import 'k.libsonnet';
   // rke2: https://update.rke2.io/v1-release/channels/stable
   // Upgrade with the following as root:
   //   curl -sfL https://get.rke2.io | INSTALL_RKE2_CHANNEL=stable sh -
+  //   systemctl restart rke2-server --no-block && journalctl -u rke2-server --follow
   //
   // TODO: Nodes have kernel.apparmor_restrict_unprivileged_unconfined=0
   // Once https://github.com/containerd/containerd/issues/12886 is fixed

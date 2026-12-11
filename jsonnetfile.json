@@ -157,33 +157,6 @@
     {
       "source": {
         "git": {
-          "remote": "https://github.com/kubernetes-sigs/gateway-api.git",
-          "subdir": "config/crd/experimental"
-        }
-      },
-      "version": "v1.6.0"
-    },
-    {
-      "source": {
-        "git": {
-          "remote": "https://github.com/kubernetes-sigs/gateway-api.git",
-          "subdir": "config/crd/standard"
-        }
-      },
-      "version": "v1.6.0"
-    },
-    {
-      "source": {
-        "git": {
-          "remote": "https://github.com/kubernetes-sigs/mcs-api.git",
-          "subdir": "config/crd"
-        }
-      },
-      "version": "v0.5.2"
-    },
-    {
-      "source": {
-        "git": {
           "remote": "https://github.com/kubernetes/kube-state-metrics.git",
           "subdir": "jsonnet/kube-state-metrics"
         }
