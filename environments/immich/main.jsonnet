@@ -14,6 +14,11 @@ local prom = import 'github.com/jsonnet-libs/prometheus-operator-libsonnet/0.94/
 local pm = prom.monitoring.v1.podMonitor;
 local endpoint = pm.spec.podMetricsEndpoints;
 
+local container = k.core.v1.container;
+local env = k.core.v1.envVar;
+local envFrom = k.core.v1.envFromSource;
+local mount = k.core.v1.volumeMount;
+
 (import 'homelab.libsonnet') +
 {
   _config+:: {
@@ -275,6 +280,17 @@ local endpoint = pm.spec.podMetricsEndpoints;
       },
     },
 
+    local deploy = k.apps.v1.deployment,
+    local volume = k.core.v1.volume,
+    deployment_immich_server+:
+      deploy.mapContainersWithName('main', function(c) c + container.withVolumeMountsMixin([
+        mount.new('cache', '/cache', readOnly=false),
+      ])) +
+      deploy.spec.template.spec.withVolumesMixin([
+        volume.withName('cache') +
+        volume.emptyDir.withSizeLimit('25Gi'),
+      ]),
+
     valkey+: {
       podMonitor:
         pm.new('immich-valkey') +
@@ -319,10 +335,6 @@ local endpoint = pm.spec.podMetricsEndpoints;
         svc.spec.withClusterIP('None'),
     },
 
-    local container = k.core.v1.container,
-    local env = k.core.v1.envVar,
-    local envFrom = k.core.v1.envFromSource,
-    local mount = k.core.v1.volumeMount,
     container::
       image.forContainer('pet-tagger', group=image.immich) +
       container.withPorts([

@@ -7,6 +7,8 @@ local excludeKubeSystemSelector =
   matchLabel.withValues(['kube-system']);
 
 {
+  // Warning: admissionregistration.k8s.io/v1beta1 MutatingAdmissionPolicy is deprecated in v1.37+, unavailable in v1.40+; use admissionregistration.k8s.io/v1 MutatingAdmissionPolicy
+  // Warning: admissionregistration.k8s.io/v1beta1 MutatingAdmissionPolicyBinding is deprecated in v1.37+, unavailable in v1.40+; use admissionregistration.k8s.io/v1 MutatingAdmissionPolicyBinding
   local map = k.admissionregistration.v1beta1.mutatingAdmissionPolicy,
   local constraint = k.admissionregistration.v1beta1.namedRuleWithOperations,
   local condition = k.admissionregistration.v1.matchCondition,
