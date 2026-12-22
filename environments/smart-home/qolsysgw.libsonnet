@@ -132,9 +132,13 @@ local image = import 'images.libsonnet';
         { containerPort: this.port, name: 'http' },
       ]) +
       // TODO: Tune resources
-      // Use a TCP Probe because appdaemon doesn't really provide a good HTTP API to use and loading the frontend causes
-      // a bunch of log spam
-      container.livenessProbe.tcpSocket.withPort('http') +
+      container.readinessProbe.httpGet.withPort('http') +
+      container.readinessProbe.httpGet.withPath('/readyz') +
+      container.readinessProbe.withPeriodSeconds(10) +
+      container.readinessProbe.withTimeoutSeconds(5) +
+      container.readinessProbe.withFailureThreshold(3) +
+      container.livenessProbe.httpGet.withPort('http') +
+      container.livenessProbe.httpGet.withPath('/livez') +
       container.livenessProbe.withPeriodSeconds(10) +
       container.livenessProbe.withTimeoutSeconds(5) +
       container.livenessProbe.withFailureThreshold(3) +

@@ -121,6 +121,13 @@ local mount = k.core.v1.volumeMount;
             ],
           },
         },
+
+        persistence: {
+          cache: {
+            type: 'emptyDir',
+            sizeLimit: '25Gi',
+          },
+        },
       },
 
       'machine-learning': {
@@ -279,17 +286,6 @@ local mount = k.core.v1.volumeMount;
         jobLabel:: null,
       },
     },
-
-    local deploy = k.apps.v1.deployment,
-    local volume = k.core.v1.volume,
-    deployment_immich_server+:
-      deploy.mapContainersWithName('main', function(c) c + container.withVolumeMountsMixin([
-        mount.new('cache', '/cache', readOnly=false),
-      ])) +
-      deploy.spec.template.spec.withVolumesMixin([
-        volume.withName('cache') +
-        volume.emptyDir.withSizeLimit('25Gi'),
-      ]),
 
     valkey+: {
       podMonitor:
