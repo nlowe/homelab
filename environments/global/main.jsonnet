@@ -7,12 +7,10 @@ local excludeKubeSystemSelector =
   matchLabel.withValues(['kube-system']);
 
 {
-  // Warning: admissionregistration.k8s.io/v1beta1 MutatingAdmissionPolicy is deprecated in v1.37+, unavailable in v1.40+; use admissionregistration.k8s.io/v1 MutatingAdmissionPolicy
-  // Warning: admissionregistration.k8s.io/v1beta1 MutatingAdmissionPolicyBinding is deprecated in v1.37+, unavailable in v1.40+; use admissionregistration.k8s.io/v1 MutatingAdmissionPolicyBinding
-  local map = k.admissionregistration.v1beta1.mutatingAdmissionPolicy,
-  local constraint = k.admissionregistration.v1beta1.namedRuleWithOperations,
+  local map = k.admissionregistration.v1.mutatingAdmissionPolicy,
+  local constraint = k.admissionregistration.v1.namedRuleWithOperations,
   local condition = k.admissionregistration.v1.matchCondition,
-  local mu = k.admissionregistration.v1beta1.mutation,
+  local mu = k.admissionregistration.v1.mutation,
 
   // By default, k8s sets ndots to 5 which means most external host names aren't treated as fully-qualified. Some pods
   // do not accept fully qualified hostnames (names with a trailing '.') and thus require ndots to be set for the pod.
@@ -23,10 +21,6 @@ local excludeKubeSystemSelector =
   // Note that because DNS Options are marked as an atomic list we cannot use an ApplyPatch, and JSONPatch does not
   // allow for creating options if they don't already exist easily so this overwrites all options unconditionally. To
   // set other options, pods must specify their own ndots so they are excluded from this MutatingAdmissionPolicy.
-  //
-  // MutatingAdmissionPolicy is alpha in 1.33 and requires the following flags be set on the apiserver:
-  //     --feature-gates=...,MutatingAdmissionPolicy=true,...
-  //     --runtime-config=...,admissionregistration.k8s.io/v1alpha1=true,...
   //
   // See https://v1-33.docs.kubernetes.io/docs/reference/access-authn-authz/mutating-admission-policy/#patch-type-apply-configuration
   // See https://github.com/kubernetes/kubernetes/issues/127137#issuecomment-2603247342
@@ -69,7 +63,7 @@ local excludeKubeSystemSelector =
       |||),
     ]),
 
-  local binding = k.admissionregistration.v1beta1.mutatingAdmissionPolicyBinding,
+  local binding = k.admissionregistration.v1.mutatingAdmissionPolicyBinding,
   ndotsBinding:
     binding.new('pod-dns-default-ndots') +
     binding.spec.withPolicyName($.ndots.metadata.name) +
