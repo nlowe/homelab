@@ -228,8 +228,14 @@ local mount = k.core.v1.volumeMount;
   ) {
     local cluster = cnpg.cluster,
     cluster+:
-      cluster.spec.withImageName(image['pg-vectorchord'].ref()) +
-      cluster.spec.postgresql.withShared_preload_libraries(['vchord']),
+      cluster.spec.withImageName(image.pg.ref()) +
+      cluster.spec.postgresql.withShared_preload_libraries(['vchord.so']) +
+      cluster.spec.postgresql.withExtensions([
+        {
+          name: 'vchord',
+          image: { reference: image.pg.extensions.vchord.ref() },
+        },
+      ]),
 
     local db = cnpg.database,
     local extension = db.spec.extensions,

@@ -45,14 +45,14 @@ local k = import 'k.libsonnet';
 
   // https://github.com/esphome/esphome/releases/latest
   // https://github.com/esphome/esphome/pkgs/container/esphome
-  esphome: $.new(registry='ghcr.io', name='esphome/esphome', version='2026.12.2'),
+  esphome: $.new(registry='ghcr.io', name='esphome/esphome', version='2026.12.3'),
 
   // https://github.com/home-assistant/core/releases/latest
   // https://github.com/home-assistant/core/pkgs/container/home-assistant
-  'home-assistant': $.new(registry='ghcr.io', name='home-assistant/home-assistant', version='2026.12.3'),
+  'home-assistant': $.new(registry='ghcr.io', name='home-assistant/home-assistant', version='2026.12.4'),
   // https://github.com/music-assistant/server/releases/latest
   // https://github.com/music-assistant/server/pkgs/container/server
-  'music-assistant': $.new(registry='ghcr.io', name='music-assistant/server', version='2.11.1'),
+  'music-assistant': $.new(registry='ghcr.io', name='music-assistant/server', version='2.11.3'),
   // https://github.com/OHF-Voice/wyoming-piper/releases/latest
   // https://hub.docker.com/r/rhasspy/wyoming-piper/tags
   piper: $.new(name='rhasspy/wyoming-piper', version='2.5.7'),
@@ -65,7 +65,7 @@ local k = import 'k.libsonnet';
   // TODO: Changes are landing in main but no new releases are being cut
   'sensy-one-zone-editor': $.new(registry='ghcr.io', name='sensy-one/zone-editor', version='v1.4.9'),
   // https://github.com/zwave-js/zwave-js-ui/releases/latest
-  'zwave-js-ui': $.new(name='zwavejs/zwave-js-ui', version='11.28.1'),
+  'zwave-js-ui': $.new(name='zwavejs/zwave-js-ui', version='11.29.0'),
   // https://hub.docker.com/r/vernemq/vernemq/tags
   // https://github.com/vernemq/vernemq/releases/latest
   vernemq: $.new(name='vernemq/vernemq', version='2.2.1-alpine'),
@@ -85,7 +85,7 @@ local k = import 'k.libsonnet';
   'kube-state-metrics': $.new(registry='registry.k8s.io', name='kube-state-metrics/kube-state-metrics', version='v2.21.0'),
   // https://github.com/unpoller/unpoller/releases/latest
   // https://github.com/unpoller/unpoller/pkgs/container/unpoller
-  'unifi-exporter': $.new(registry='ghcr.io', name='unpoller/unpoller', version='v5.12.0'),
+  'unifi-exporter': $.new(registry='ghcr.io', name='unpoller/unpoller', version='v5.12.2'),
 
   // https://hub.docker.com/_/busybox#supported-tags-and-respective-dockerfile-links
   // https://busybox.net/
@@ -165,7 +165,7 @@ local k = import 'k.libsonnet';
   // https://github.com/grafana/mimir/releases/latest
   // See https://github.com/grafana/mimir/blob/main/operations/mimir/images.libsonnet
   mimir:: {
-    mimir: $.new(name='grafana/mimir', version='3.2.7'),
+    mimir: $.new(name='grafana/mimir', version='3.2.8'),
     query_tee: $.new(name='grafana/query-tee', version=self.mimir.version),
     continuous_test: $.new(name='grafana/mimir-continuous-test', version=self.mimir.version),
     memcached: $.memcached,
@@ -203,12 +203,12 @@ local k = import 'k.libsonnet';
   // https://github.com/cloudnative-pg/artifacts/blob/main/image-catalogs/catalog-standard-trixie.yaml
   // https://github.com/cloudnative-pg/postgres-containers
   // https://github.com/cloudnative-pg/postgres-containers/pkgs/container/postgresql
-  pg: $.new(registry='ghcr.io', name='cloudnative-pg/postgresql', version='19.0-standard-trixie'),
-
-  // https://github.com/tensorchord/cloudnative-vectorchord/blob/main/versions.yaml
-  // https://github.com/tensorchord/cloudnative-vectorchord/pkgs/container/cloudnative-vectorchord
-  // TODO: No postgres 19.0 image: https://github.com/tensorchord/cloudnative-vectorchord/issues/115
-  'pg-vectorchord': $.new(registry='ghcr.io', name='tensorchord/cloudnative-vectorchord', version='18.6-1.1.1'),
+  pg: $.new(registry='ghcr.io', name='cloudnative-pg/postgresql', version='19.0-standard-trixie') {
+    extensions:: {
+      // https://github.com/pgsty/vchord/releases/latest
+      vchord: $.new(registry='ghcr.io', name='pgsty/cnpg/vchord', version='1.5.0-19'),
+    },
+  },
 } +
 {
   immich:: {
@@ -227,7 +227,7 @@ local k = import 'k.libsonnet';
     // https://github.com/valkey-io/valkey-container/pkgs/container/valkey
     valkey: $.new(registry='ghcr.io', name='valkey-io/valkey', version='9.2.2-alpine'),
     // https://github.com/oliver006/redis_exporter/releases/latest
-    'redis-exporter': $.new(registry='ghcr.io', name='oliver006/redis_exporter', version='v1.100.0'),
+    'redis-exporter': $.new(registry='ghcr.io', name='oliver006/redis_exporter', version='v1.101.1'),
   },
 } +
 {
