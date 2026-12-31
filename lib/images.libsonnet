@@ -203,12 +203,12 @@ local k = import 'k.libsonnet';
   // https://github.com/cloudnative-pg/artifacts/blob/main/image-catalogs/catalog-standard-trixie.yaml
   // https://github.com/cloudnative-pg/postgres-containers
   // https://github.com/cloudnative-pg/postgres-containers/pkgs/container/postgresql
-  pg: $.new(registry='ghcr.io', name='cloudnative-pg/postgresql', version='19.0-standard-trixie') {
-    extensions:: {
-      // https://github.com/pgsty/vchord/releases/latest
-      vchord: $.new(registry='ghcr.io', name='pgsty/cnpg/vchord', version='1.5.0-19'),
-    },
-  },
+  pg: $.new(registry='ghcr.io', name='cloudnative-pg/postgresql', version='19.0-standard-trixie'),
+
+  // https://github.com/tensorchord/cloudnative-vectorchord/blob/main/versions.yaml
+  // https://github.com/tensorchord/cloudnative-vectorchord/pkgs/container/cloudnative-vectorchord
+  // TODO: No postgres 19.0 image: https://github.com/tensorchord/cloudnative-vectorchord/issues/115
+  'pg-vectorchord': $.new(registry='ghcr.io', name='tensorchord/cloudnative-vectorchord', version='18.6-1.1.1'),
 } +
 {
   immich:: {
