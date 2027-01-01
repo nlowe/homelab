@@ -56,6 +56,7 @@ local endpoint = pm.spec.podMetricsEndpoints;
       cluster.metadata.withLabels(this.labels) +
       cluster.spec.seccompProfile.withType('Unconfined') +
       cluster.spec.withInstances(3) +
+      cluster.spec.withPrimaryUpdateMethod('switchover') +
       cluster.spec.affinity.withPodAntiAffinityType('required') +
       cluster.spec.withImageName(imageRef) +
       cluster.spec.postgresql.synchronous.withMethod('any') +

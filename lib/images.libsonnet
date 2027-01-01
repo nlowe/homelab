@@ -85,7 +85,7 @@ local k = import 'k.libsonnet';
   'kube-state-metrics': $.new(registry='registry.k8s.io', name='kube-state-metrics/kube-state-metrics', version='v2.21.0'),
   // https://github.com/unpoller/unpoller/releases/latest
   // https://github.com/unpoller/unpoller/pkgs/container/unpoller
-  'unifi-exporter': $.new(registry='ghcr.io', name='unpoller/unpoller', version='v5.12.2'),
+  'unifi-exporter': $.new(registry='ghcr.io', name='unpoller/unpoller', version='v5.16.1'),
 
   // https://hub.docker.com/_/busybox#supported-tags-and-respective-dockerfile-links
   // https://busybox.net/
@@ -203,12 +203,17 @@ local k = import 'k.libsonnet';
   // https://github.com/cloudnative-pg/artifacts/blob/main/image-catalogs/catalog-standard-trixie.yaml
   // https://github.com/cloudnative-pg/postgres-containers
   // https://github.com/cloudnative-pg/postgres-containers/pkgs/container/postgresql
-  pg: $.new(registry='ghcr.io', name='cloudnative-pg/postgresql', version='19.0-standard-trixie'),
+  pg: $.new(registry='ghcr.io', name='cloudnative-pg/postgresql', version='19.0-standard-trixie') {
+    extension:: {
+      // When upgrading, also run the following command in each database that mounts extensions:
+      // kubectl cnpg psql -n <namespace> <cluster> -- -d <database> -c 'ALTER EXTENSION <extension> UPDATE;'
 
-  // https://github.com/tensorchord/cloudnative-vectorchord/blob/main/versions.yaml
-  // https://github.com/tensorchord/cloudnative-vectorchord/pkgs/container/cloudnative-vectorchord
-  // TODO: No postgres 19.0 image: https://github.com/tensorchord/cloudnative-vectorchord/issues/115
-  'pg-vectorchord': $.new(registry='ghcr.io', name='tensorchord/cloudnative-vectorchord', version='18.6-1.1.1'),
+      pgsty: {
+        // https://github.com/pgsty/vchord/releases/latest
+        vchord: $.new(registry='ghcr.io', name='pgsty/cnpg/vchord', version='1.5.0-19'),
+      },
+    },
+  },
 } +
 {
   immich:: {
