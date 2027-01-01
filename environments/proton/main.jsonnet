@@ -13,7 +13,7 @@ local image = import 'images.libsonnet';
   local svc = k.core.v1.service,
   local port = k.core.v1.servicePort,
   service: {
-    app:
+    common::
       svc.new('email-bridge', $.labels, [
         // This is technically SMTPS, but the bridge only exposes 25
         port.withName('smtp') +
@@ -36,8 +36,12 @@ local image = import 'images.libsonnet';
       svc.metadata.withNamespace($.namespace.metadata.name) +
       svc.metadata.withLabels($.labels),
 
+    app:
+      $.service.common +
+      $._config.cilium.bgp.serviceMixins.proton_bridge,
+
     headless:
-      $.service.app +
+      $.service.common +
       svc.metadata.withName('email-bridge-headless') +
       svc.spec.withClusterIP('None'),
   },
